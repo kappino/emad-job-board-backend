@@ -1,6 +1,7 @@
 import hashlib
 import secrets
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
@@ -20,26 +21,27 @@ def session_expiry_iso() -> str:
 
 def hash_password(password: str) -> str:
     """Restituisce l'hash Argon2 della password."""
-    # TODO: usa _ph.hash(password)
-    raise NotImplementedError
+    return _ph.hash(password)
+    
 
 
 def verify_password(password: str, password_hash: str) -> bool:
     """Verifica password contro password_hash restituendo False su VerifyMismatchError."""
-    # TODO: usa _ph.verify(password_hash, password) gestendo VerifyMismatchError
-    raise NotImplementedError
+    try:
+        return _ph.verify(password_hash,password)
+    except VerifyMismatchError:
+        return False
+
 
 
 def generate_session_token() -> tuple[str, str]:
     """Genera (raw_token, token_hash) con 256 bit di entropia (ADR-005)."""
-    # TODO: raw_token = secrets.token_urlsafe(32), token_hash = hash_token(raw_token)
-    raise NotImplementedError
-
+    raw = secrets.token_urlsafe(32)
+    return (raw, hash_token(raw))
 
 def hash_token(raw_token: str) -> str:
     """Calcola SHA-256 esadecimale del token opaco."""
-    # TODO: usa hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
-    raise NotImplementedError
+    return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
 
 
 def validate_pdf_bytes(filename: str | None, content: bytes) -> str:
@@ -50,5 +52,13 @@ def validate_pdf_bytes(filename: str | None, content: bytes) -> str:
     3. magic bytes iniziali == b'%PDF-'
     Restituisce il nome file sanitizzato (solo basename) oppure solleva ValueError.
     """
-    # TODO: implementa i 3 controlli di sicurezza
-    raise NotImplementedError
+
+    safe_name = Path(filename or "").name.strip()
+    if not safe_name or not safe_name.lower().endswith(".pdf"):
+        raise ValueError("Il curriculum deve essere un file PDF.")
+    if len(content) == 0 or len(content) > MAX_CV_BYTES:
+        raise ValueError("Dimensione del file PDF non valida.")
+    if not content.startswith(b"%PDF-"):
+        raise ValueError("Il contenuto del file non è un PDF valido.")
+    return safe_name
+
