@@ -1,0 +1,14 @@
+# Virtualenv & Python cache
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Runtime data (SQLite DB & uploaded CVs)
+data/
+
+# Environment & IDE
+.env
+.vscode/
+.idea/
+*.iml
