@@ -46,21 +46,35 @@ CREATE TABLE IF NOT EXISTS applications (
 
 def _configure_connection(conn: sqlite3.Connection) -> None:
     """Imposta row_factory e i PRAGMA di concorrenza e integrità referenziale."""
-    # TODO: imposta conn.row_factory = sqlite3.Row
-    # TODO: esegui PRAGMA foreign_keys = ON, journal_mode = WAL, busy_timeout = 5000
-    raise NotImplementedError
-
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA journal_mode = WAL")
+    conn.execute("PRAGMA busy_timeout = 5000")
 
 def init_db() -> None:
     """Crea le cartelle data/ e uploads/ e inizializza lo schema SQLite."""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     # TODO: apri la connessione a DB_PATH, configurala ed esegui SCHEMA_SQL con executescript()
-    raise NotImplementedError
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        _configure_connection(conn)
+        conn.executescript(SCHEMA_SQL)
+    finally:    
+        conn.close()
 
 
 @contextmanager
 def get_db() -> Iterator[sqlite3.Connection]:
     """Context manager per ottenere una connessione SQLite configurata (commit/rollback/close)."""
     # TODO: apri connessione, configura, yield conn, commit su successo, rollback su eccezione, close in finally
-    raise NotImplementedError
+    conn = sqlite3.connect(DB_PATH)
+    _configure_connection(conn)
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
