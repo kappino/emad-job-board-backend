@@ -61,7 +61,7 @@ async def submit_application(
     if job is None:
         raise HTTPException(status_code=404, detail="Annuncio non trovato.")
 
-    content = await cv.read()
+    content = await cv.read(MAX_CV_BYTES + 1)
 
     if len(content) > MAX_CV_BYTES:
         raise HTTPException(status_code=413, detail="Il file supera il limite di 5 MB.") 

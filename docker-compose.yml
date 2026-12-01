@@ -10,4 +10,7 @@ services:
       - MAX_CV_BYTES=5242880
       - SESSION_TTL_DAYS=7
     volumes:
-      - ./data:/app/data
+      - jobboard_data:/app/data
+
+volumes:
+  jobboard_data:
