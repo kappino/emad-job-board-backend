@@ -29,7 +29,13 @@ app.add_middleware(
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(_: Request, exc: RequestValidationError):
     """Normalizza gli errori 422 Pydantic nel formato uniforme {'detail': 'stringa'} (ADR-006)."""
-    # TODO: estrai il primo errore da exc.errors() e restituisci JSONResponse(422, {"detail": ...})
+    errors = exc.errors()
+    if errors:
+        first = errors[0]
+        loc = first.get("loc", ())
+        field = loc[-1] if loc else "input"
+        msg = first.get("msg", "Valore non valido")
+        return JSONResponse(status_code=422, content={"detail": f"{field}: {msg}"})
     return JSONResponse(status_code=422, content={"detail": "Dati non validi."})
 
 
