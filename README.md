@@ -3,6 +3,7 @@
 API REST in **Python + FastAPI + SQLite** per la gestione di una bacheca di annunci di lavoro (progetto MVP per il corso *Enterprise Mobile Application Development*, Università degli Studi di Salerno).
 
 - **Front-end (Flutter):** [`kappino/emad-job-board-frontend`](https://github.com/kappino/emad-job-board-frontend)
+- **Documentazione di progetto:** [Requirements Analysis Document (RAD)](docs/RAD.md) · [System Design Document (SDD)](docs/SDD.md)
 
 ---
 
